@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820">
+<meta name="description" content="Radyo Didim — Evrensel Müziğin Adresi. 7/24 kesintisiz enstrümantal müzik yayını.">
+<title>Radyo Didim | Evrensel Müziğin Adresi</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#17232d;--gold:#d7b36a;--muted:#a9b4bd;--line:#2b3944}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#263847 0,#101820 58%);color:#f5f3ee;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{width:min(1080px,92%);margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:26px 0;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.11em;font-size:19px}.brand span{color:var(--gold)}nav a{color:var(--muted);text-decoration:none;margin-left:24px;font-size:14px}
+.hero{padding:90px 0 68px;text-align:center}.eyebrow{color:var(--gold);letter-spacing:.25em;text-transform:uppercase;font-size:12px;font-weight:700}
+h1{font-family:Georgia,serif;font-size:clamp(42px,7vw,76px);line-height:1.05;font-weight:500;margin:18px 0}.sub{color:var(--muted);font-size:18px;max-width:620px;margin:0 auto}
+.player{max-width:680px;margin:42px auto 0;background:linear-gradient(145deg,#1d2b36,#131e27);border:1px solid #34424c;border-radius:18px;padding:26px;box-shadow:0 24px 70px #0005;text-align:left}
+.live{display:flex;align-items:center;gap:9px;color:var(--gold);font-size:12px;letter-spacing:.15em;font-weight:800}.dot{width:8px;height:8px;border-radius:50%;background:#d6a34e;box-shadow:0 0 12px #d6a34e}
+.track{margin:14px 0 18px;font-family:Georgia,serif;font-size:25px}.hint{color:var(--muted);font-size:13px;margin:0 0 17px}
+.controls{display:flex;align-items:center;gap:16px}.play{border:0;border-radius:50%;width:58px;height:58px;background:var(--gold);color:#17202a;font-size:22px;cursor:pointer}.status{font-size:13px;color:var(--muted)}
+audio{width:100%;margin-top:16px;height:38px}section.info{border-top:1px solid var(--line);padding:42px 0 54px;display:grid;grid-template-columns:1fr 1fr;gap:30px}.info h2{font:500 27px Georgia,serif;margin:0 0 10px}.info p{color:var(--muted);margin:0}
+footer{border-top:1px solid var(--line);padding:22px 0;color:#84919b;font-size:13px;text-align:center}
+@media(max-width:650px){.top{align-items:flex-start;gap:12px;flex-direction:column}nav a{margin:0 18px 0 0}.hero{padding:64px 0 48px}.player{padding:20px}section.info{grid-template-columns:1fr}}
+</style></head>
+<body><div class="wrap">
+<header class="top"><div class="brand">RADYO <span>DİDİM</span></div><nav><a href="#dinle">Canlı Dinle</a><a href="#hakkimizda">Hakkımızda</a></nav></header>
+<main><section class="hero" id="dinle"><div class="eyebrow">7/24 Canlı İnternet Radyosu</div><h1>Evrensel Müziğin<br>Adresi</h1><p class="sub">Günün her saati, müziğin birleştiren sesi. Radyo Didim’e hoş geldiniz.</p>
+<div class="player"><div class="live"><span class="dot"></span> RADYO DİDİM · CANLI YAYIN</div><div class="track">Kesintisiz müzik yayını</div><p class="hint" id="hint">Canlı yayın bağlantısı tanımlandığında buradan dinleyebilirsiniz.</p><div class="controls"><button class="play" id="play" aria-label="Yayını oynat">▶</button><span class="status" id="status">Yayın bağlantısı bekleniyor</span></div><audio id="radio" controls preload="none"></audio></div>
+</section>
+<section class="info" id="hakkimizda"><div><h2>Radyo Didim</h2><p>Evrensel Müziğin Adresi. 7 gün 24 saat boyunca müziğin keyfini yaşatan internet radyosu.</p></div><div><h2>Her an, her yerde</h2><p>Bilgisayarınızdan, tabletinizden veya telefonunuzdan Radyo Didim’e katılın.</p></div></section></main>
+<footer>© <span id="year"></span> Radyo Didim · Evrensel Müziğin Adresi</footer></div>
+<script>
+const STREAM_URL = ""; // Mevcut radyo stream adresi buraya eklenecek.
+const audio=document.getElementById('radio'),play=document.getElementById('play'),status=document.getElementById('status'),hint=document.getElementById('hint');
+document.getElementById('year').textContent=new Date().getFullYear();
+if(STREAM_URL){audio.src=STREAM_URL;status.textContent='Dinlemeye hazır';hint.textContent='Canlı yayını dinlemek için oynat düğmesine basın.';play.addEventListener('click',async()=>{if(audio.paused){try{await audio.play();}catch(e){status.textContent='Yayın başlatılamadı';}}else audio.pause();});audio.addEventListener('play',()=>{play.textContent='Ⅱ';status.textContent='Canlı yayındasınız';});audio.addEventListener('pause',()=>{play.textContent='▶';status.textContent='Duraklatıldı';});audio.addEventListener('error',()=>{status.textContent='Yayın bağlantısı kontrol edilmeli';});}else{play.disabled=true;play.style.opacity='.45';}
+</script></body></html>
