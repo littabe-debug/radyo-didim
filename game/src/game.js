@@ -14,6 +14,24 @@ if(mission===0){for(let i=0;i<20;i++){let x=(i%5-2)*18+(Math.floor(i/5)%2)*5,z=-
 if(mission===1){for(let i=0;i<15;i++){let x=(i%5-2)*19,z=-30-Math.floor(i/5)*28;w(new THREE.BoxGeometry(12,5,10),mat([0xb4a18a,0x9a795f,0xc3b59a][i%3]),x,2.5,z);w(new THREE.ConeGeometry(9,5,4),mat(0x754c3a),x,7,z,1,1,.8);w(new THREE.BoxGeometry(1.5,2.7,.2),mat(0x3a3d40),x,1.35,z+5.1)}for(let i=0;i<18;i++){let x=-80+i*9;w(new THREE.CylinderGeometry(.18,.3,2.5,7),mat(0x60472e),x,1.2,-12-(i%3)*22);w(new THREE.SphereGeometry(2.2,9,7),mat(0x486344),x,3.6,-12-(i%3)*22,1,1.2,1)}}
 if(mission===2){for(let i=0;i<18;i++){let x=-100+i*12,z=-40-(i%4)*25;w(new THREE.SphereGeometry(1,20,12),mat(i%2?0xc79b58:0xd9ad69),x,-1,z,9,2.8,14)}for(let i=0;i<5;i++){let x=-35+i*17;w(new THREE.BoxGeometry(12,5,9),mat(0xb99a70),x,2.5,-78);w(new THREE.BoxGeometry(13,.5,10),mat(0x66513b),x,5.2,-78)}}
 if(mission===3){for(const h of [[-75,10,-90,65,24,42],[5,14,-120,85,31,45],[95,8,-90,55,21,38],[-115,6,-35,45,17,30],[125,8,-35,48,20,30]])w(new THREE.SphereGeometry(1,24,16),mat(0x607568),...h.slice(0,3),...h.slice(3));for(let i=0;i<42;i++){let x=-95+(i*37)%190,z=-18-(i%7)*14;w(new THREE.CylinderGeometry(.18,.28,2.3,7),mat(0x554633),x,1.15,z);w(new THREE.ConeGeometry(2,5.5,7),mat(i%2?0x354d3c:0x42583f),x,4.3,z)}}
+if(mission===0||mission===1){
+w(new THREE.BoxGeometry(15,.12,190),mat(mission===0?0x292e31:0x777367),0,.01,-90);
+for(let i=0;i<12;i++){let x=-72+i*13;w(new THREE.BoxGeometry(.16,.18,185),mat(0xd2c6a4),x,.11,-90)}
+for(let i=0;i<12;i++){let x=-65+i*12,z=-18-(i%4)*31;w(new THREE.CylinderGeometry(.13,.18,6,8),mat(0x363a3b),x,3,z);w(new THREE.SphereGeometry(.65,12,8),mat(0xf3d58b),x,6.2,z)}
+}
+if(mission===0){
+for(let i=0;i<16;i++){let x=-42+(i%4)*28,z=-20-Math.floor(i/4)*30;w(new THREE.BoxGeometry(7,1,6),mat(0x46494a),x,10+(i%3)*4,z);w(new THREE.CylinderGeometry(.12,.12,3,8),mat(0x343a3c),x,12+(i%3)*4,z);for(let j=0;j<4;j++)w(new THREE.BoxGeometry(.9,1.2,.12),mat(0x9b8060),x-2.5+j*1.6,2+(j%2)*2,z+5.08)}
+for(let i=0;i<9;i++){let x=-60+i*15;w(new THREE.BoxGeometry(5,.2,8),mat(0xb0b1a6),x,.2,-10);w(new THREE.BoxGeometry(5,.2,8),mat(0xb0b1a6),x,.2,-165)}
+}
+if(mission===1){
+for(let i=0;i<12;i++){let x=-78+i*14,z=-15-(i%3)*42;w(new THREE.BoxGeometry(2.2,3.2,.25),mat(0x4b3328),x,1.6,z+5.15);w(new THREE.BoxGeometry(1.5,1.5,.2),mat(0x8ca9a5),x-3,3,z+5.15);w(new THREE.BoxGeometry(1.5,1.5,.2),mat(0x8ca9a5),x+3,3,z+5.15)}
+for(let i=0;i<20;i++){let x=-90+i*9,z=-10-(i%5)*27;w(new THREE.CylinderGeometry(.18,.24,2.6,7),mat(0x61462b),x,1.3,z);w(new THREE.SphereGeometry(2.3,10,8),mat(0x527047),x,3.6,z,1.1,1,.9)}
+}
+if(mission===2){
+for(let i=0;i<26;i++){let x=-115+i*9,z=-25-(i%6)*23;w(new THREE.DodecahedronGeometry(1.5),mat(i%2?0x9a7549:0xb18a58),x,.7,z,1.7,.7,1.2)}
+for(let i=0;i<7;i++){let x=-55+i*18;w(new THREE.CylinderGeometry(.25,.4,5,8),mat(0x665039),x,2.5,-15-(i%2)*22);w(new THREE.SphereGeometry(2.8,8,6),mat(0x557047),x,5.2,-15-(i%2)*22,1.2,.5,1.2)}
+w(new THREE.BoxGeometry(18,.3,65),mat(0x8e704b),0,.02,-100);for(let i=0;i<8;i++)w(new THREE.BoxGeometry(1,.2,2),mat(0xe7d3a2),-8+i*2.2,.22,-100)
+}
 }
 buildWorld();
 const targets=[];function makeTarget(x,z,p,s){const g=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,1.4,8),mat(0x33383a));pole.position.y=.7;g.add(pole);const plate=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.16,32),mat(0xd9d0b8));plate.rotation.x=Math.PI/2;plate.position.y=2;g.add(plate);const ring=new THREE.Mesh(new THREE.TorusGeometry(.57,.09,10,32),mat(0xb13d2d));ring.position.set(0,2,.1);g.add(ring);const bull=new THREE.Mesh(new THREE.CircleGeometry(.22,24),mat(0x25292a));bull.position.set(0,2,.19);g.add(bull);g.position.set(x,0,z);scene.add(g);targets.push({g,x,z,p,s,alive:true})}
