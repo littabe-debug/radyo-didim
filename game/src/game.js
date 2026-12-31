@@ -1,0 +1,27 @@
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9eafb2);scene.fog=new THREE.Fog(0x9eafb2,85,260);
+const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,500);camera.position.set(0,2,9);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.querySelector("#stage").appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x4b503e,1.8));const sun=new THREE.DirectionalLight(0xffe0b1,2.4);sun.position.set(-40,65,25);sun.castShadow=true;scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
+function add(g,m,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+add(new THREE.PlaneGeometry(600,600),mat(0x59654c),0,-.2,0,1,1,1).rotation.x=-Math.PI/2;
+for(const h of [[-70,10,-100,65,24,42,0x5b7166],[10,14,-120,85,31,45,0x718477],[100,8,-90,55,21,38,0x50675c],[-120,6,-35,45,17,30,0x687b6c],[130,8,-35,48,20,30,0x5c7062]])add(new THREE.SphereGeometry(1,24,16),mat(h[6]),...h.slice(0,3),...h.slice(3,6));
+for(let i=0;i<38;i++){let x=-90+(i*37)%180,z=-18-(i%7)*14;if(Math.abs(x)<28&&z>-80)continue;add(new THREE.CylinderGeometry(.18,.28,2.3,7),mat(0x554633),x,1.15,z);add(new THREE.ConeGeometry(2,5.5,7),mat(i%2?0x354d3c:0x42583f),x,4.3,z)}
+for(let i=0;i<4;i++){let x=-30+i*20,z=-65-(i%2)*10;add(new THREE.BoxGeometry(10,6,8),mat(0x8d897a),x,3,z);add(new THREE.BoxGeometry(10.5,.45,8.5),mat(0x414b4c),x,6.2,z)}
+const gun=new THREE.Group(),metal=mat(0x596166),black=mat(0x20272a);const part=(g,m,x,y,z)=>{let o=new THREE.Mesh(g,m);o.position.set(x,y,z);gun.add(o)};
+part(new THREE.BoxGeometry(.28,.22,1.5),metal,.5,-.4,-1.2);part(new THREE.BoxGeometry(.25,.55,.35),black,.5,-.68,-.5);part(new THREE.CylinderGeometry(.045,.05,.55,12),black,.5,-.4,-2);gun.position.set(0,0,0);camera.add(gun);scene.add(camera);
+const targets=[];function makeTarget(x,z,p,s){let g=new THREE.Group();let post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1.2,8),mat(0x30383a));post.position.y=.6;g.add(post);let plate=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.12,32),mat(0xd7c9a7));plate.rotation.x=Math.PI/2;plate.position.y=1.75;g.add(plate);let ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.07,10,32),mat(0xa33e32));ring.position.set(0,1.75,.08);g.add(ring);g.position.set(x,0,z);scene.add(g);targets.push({g,x,z,p,s,alive:true})}
+[[-18,-31,0,1],[-5,-43,1.3,1.2],[10,-54,2.1,.85],[23,-68,3.2,1.45],[-28,-78,4.1,.7]].forEach(a=>makeTarget(...a));
+let active=false,score=0,level=1,ammo=8,shots=0,hits=0,yaw=0,pitch=0,zoom=1,cool=0,keys={};const el=id=>document.getElementById(id);
+function hud(){el("score").textContent=score;el("level").textContent=level;el("ammo").textContent=ammo+" / 8";el("accuracy").textContent=(shots?Math.round(hits/shots*100):0)+"%"}
+function say(t){el("status").textContent=t}
+function reload(){ammo=8;hud();say("Şarjör dolduruldu")}
+function shoot(){if(!active||cool>0)return;if(!ammo){say("Şarjör boş · R ile doldur");return}ammo--;shots++;cool=.22;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);let best=null;for(const t of targets.filter(t=>t.alive)){const h=ray.intersectObjects(t.g.children,true);if(h.length&&(!best||h[0].distance<best.d))best={d:h[0].distance,t}}if(best){best.t.alive=false;best.t.g.visible=false;hits++;score+=100;say("İSABET! +100")}else say("ISKA! Nişanını düzelt.");if(targets.every(t=>!t.alive)){level++;targets.forEach(t=>{t.alive=true;t.g.visible=true;t.x*=1.05});score+=250;say("PARKUR TAMAMLANDI +250")}hud()}
+el("play").onclick=()=>{active=true;el("modal").style.display="none";renderer.domElement.requestPointerLock?.();say("Poligon başladı")};
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.code==="Space"){e.preventDefault();shoot()}if(e.key.toLowerCase()==="r")reload()});addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+renderer.domElement.addEventListener("click",()=>{if(active){if(document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.();else shoot()}});
+addEventListener("mousemove",e=>{if(active&&document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0022,-.48,.38)}});
+renderer.domElement.addEventListener("contextmenu",e=>{e.preventDefault();if(!active)return;zoom=zoom===1?2:zoom===2?3.5:1;camera.fov=66/zoom;camera.updateProjectionMatrix();el("scope").style.display=zoom>1?"block":"none"});
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(cool>0)cool-=dt;if(active){yaw+=((keys.arrowleft?-1:0)+(keys.arrowright?1:0))*dt;pitch+=((keys.arrowup?1:0)-(keys.arrowdown?1:0))*dt*.8;pitch=THREE.MathUtils.clamp(pitch,-.48,.38);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;targets.forEach(t=>{if(t.alive)t.g.position.x=t.x+Math.sin(clock.elapsedTime*t.s+t.p)*2.2});gun.position.y=Math.sin(clock.elapsedTime*2)*.01}renderer.render(scene,camera)}loop();hud();
