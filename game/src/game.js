@@ -1,4 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9db7c4);scene.fog=new THREE.Fog(0x9db7c4,90,300);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);camera.position.set(0,2,10);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.querySelector("#stage").appendChild(renderer.domElement);
@@ -35,20 +36,23 @@ w(new THREE.BoxGeometry(18,.3,65),mat(0x8e704b),0,.02,-100);for(let i=0;i<8;i++)
 }
 buildWorld();
 const targets=[];
+let enemyTemplate=null;const enemyLoader=new GLTFLoader();enemyLoader.load("https://mint.gg/free-3d-models/download/special-forces-soldier.glb",g=>{enemyTemplate=g.scene;enemyTemplate.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});targets.forEach(t=>{const old=t.g;const replacement=enemyTemplate.clone(true);replacement.scale.setScalar(1);replacement.position.copy(old.position);replacement.rotation.copy(old.rotation);scene.add(replacement);scene.remove(old);t.g=replacement;t.legs=[];t.muzzle={visible:false}});say("Taktik birlik modelleri yüklendi")},undefined,e=>console.warn("Asker modeli yüklenemedi:",e));
 const enemyMats=[mat(0x263b32,.82),mat(0x514036,.82),mat(0x343b48,.8)];
 const skinMats=[mat(0x9a765d),mat(0xb48769),mat(0x75533f)];
 function makeTarget(x,z,p,s){
- const g=new THREE.Group(),uniform=enemyMats[Math.floor(Math.random()*enemyMats.length)],skin=skinMats[Math.floor(Math.random()*skinMats.length)];
- const mesh=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;g.add(o);return o};
- const torso=mesh(new THREE.CapsuleGeometry(.38,.78,5,10),uniform,0,1.45,0);
- mesh(new THREE.BoxGeometry(.62,.62,.3),mat(0x202b29),0,1.55,-.02);
- mesh(new THREE.SphereGeometry(.24,16,12),skin,0,2.18,0);
- mesh(new THREE.SphereGeometry(.255,16,10,0,Math.PI*2,0,Math.PI/2),mat(0x252e29),0,2.27,0);
- const legs=[],arms=[];
- for(const side of [-1,1]){legs.push(mesh(new THREE.CapsuleGeometry(.14,.66,4,8),mat(0x242b29),side*.2,.52,0));const arm=mesh(new THREE.CapsuleGeometry(.12,.58,4,8),uniform,side*.43,1.53,-.12);arm.rotation.z=side*.55;arms.push(arm)}
- mesh(new THREE.BoxGeometry(.13,.13,.85),mat(0x171c1d),.42,1.42,-.48);
- const muzzle=mesh(new THREE.SphereGeometry(.07,8,6),mat(0xffa53a),.42,1.42,-.93);muzzle.visible=false;
- g.position.set(x,0,z);scene.add(g);targets.push({g,x,z,p,s,alive:true,health:100,mode:"advance",phase:Math.random()*6,torso,legs,arms,muzzle,fire:1+Math.random()*2});
+ const g=enemyTemplate?enemyTemplate.clone(true):new THREE.Group();
+ if(!enemyTemplate){
+  const uniform=enemyMats[Math.floor(Math.random()*enemyMats.length)],skin=skinMats[Math.floor(Math.random()*skinMats.length)];
+  const mesh=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;g.add(o);return o};
+  mesh(new THREE.CapsuleGeometry(.38,.78,5,10),uniform,0,1.45,0);
+  mesh(new THREE.BoxGeometry(.62,.62,.3),mat(0x202b29),0,1.55,-.02);
+  mesh(new THREE.SphereGeometry(.24,16,12),skin,0,2.18,0);
+  mesh(new THREE.SphereGeometry(.255,16,10,0,Math.PI*2,0,Math.PI/2),mat(0x252e29),0,2.27,0);
+  const legs=[];for(const side of [-1,1])legs.push(mesh(new THREE.CapsuleGeometry(.14,.66,4,8),mat(0x242b29),side*.2,.52,0));
+  g.position.set(x,0,z);scene.add(g);targets.push({g,x,z,p,s,alive:true,health:100,phase:Math.random()*6,legs,muzzle:{visible:false},fire:1+Math.random()*2});return;
+ }
+ g.scale.setScalar(1);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.position.set(x,0,z);scene.add(g);
+ targets.push({g,x,z,p,s,alive:true,health:100,phase:Math.random()*6,legs:[],muzzle:{visible:false},fire:1+Math.random()*2});
 }
 function resetTargets(){targets.forEach(t=>scene.remove(t.g));targets.length=0;[[-13,-35],[-6,-48],[4,-57],[14,-42],[20,-68],[-19,-76],[0,-92]].forEach((a,i)=>makeTarget(a[0],a[1],i*.9,.7+Math.random()*.6))}
 resetTargets();
@@ -76,6 +80,6 @@ renderer.domElement.addEventListener("contextmenu",e=>{e.preventDefault();if(!ac
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(cool>0)cool-=dt;if(active){updateEnemies(dt,clock.elapsedTime);yaw+=((keys.arrowleft?-1:0)+(keys.arrowright?1:0))*dt;pitch+=((keys.arrowup?1:0)-(keys.arrowdown?1:0))*dt*.8;pitch=THREE.MathUtils.clamp(pitch,-.48,.38);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;const forward=(keys.w||keys.arrowup?1:0)-(keys.s?1:0),strafe=(keys.d?1:0)-(keys.a?1:0);if(forward||strafe){const len=Math.hypot(forward,strafe)||1;camera.position.x+=((Math.sin(yaw)*forward+Math.cos(yaw)*strafe)/len)*dt*7;camera.position.z+=((-Math.cos(yaw)*forward+Math.sin(yaw)*strafe)/len)*dt*7;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-42,42);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-8,18)}targets.forEach(t=>{if(t.alive)t.g.position.x=t.x+Math.sin(clock.elapsedTime*t.s+t.p)*1.7});if(recoil>0){gun.position.z=recoil;recoil=Math.max(0,recoil-dt*.55)}else gun.position.z=0;gun.position.y=Math.sin(clock.elapsedTime*2)*.01}renderer.render(scene,camera)}let playerHealth=100,damageFlash=0;const enemyShots=[];const shotMat=new THREE.MeshBasicMaterial({color:0xff8a38});
 function enemyFire(t){const start=t.g.position.clone();start.y=1.45;const dir=new THREE.Vector3().subVectors(camera.position.clone().add(new THREE.Vector3(0,-.25,0)),start).normalize();const orb=new THREE.Mesh(new THREE.SphereGeometry(.095,8,6),shotMat);orb.position.copy(start);scene.add(orb);enemyShots.push({mesh:orb,vel:dir.multiplyScalar(27),life:2});t.muzzle.visible=true;setTimeout(()=>t.muzzle.visible=false,75)}
-function updateEnemies(dt,time){for(const t of targets){if(!t.alive)continue;const dx=camera.position.x-t.g.position.x,dz=camera.position.z-t.g.position.z,dist=Math.hypot(dx,dz);t.phase+=dt*5;let mode=dist<13?"retreat":dist>34?"advance":(Math.sin(time*.55+t.phase)>.45?"strafe":"advance");let vx=0,vz=0,speed=mode==="retreat"?3.8:1.15;if(mode==="advance"){vx=dx/(dist||1);vz=dz/(dist||1)}else if(mode==="retreat"){vx=-dx/(dist||1);vz=-dz/(dist||1)}else{vx=Math.cos(time*1.7+t.phase);vz=Math.sin(time*1.7+t.phase)*.35}t.g.position.x=THREE.MathUtils.clamp(t.g.position.x+vx*speed*dt,-28,28);t.g.position.z=THREE.MathUtils.clamp(t.g.position.z+vz*speed*dt,-105,-17);t.g.rotation.y=Math.atan2(dx,dz);const moving=Math.abs(vx)+Math.abs(vz)>.15;t.legs[0].rotation.x=moving?Math.sin(time*9+t.phase)*.65:0;t.legs[1].rotation.x=moving?-Math.sin(time*9+t.phase)*.65:0;t.fire-=dt;if(t.fire<=0&&dist<62){enemyFire(t);t.fire=1.5+Math.random()*1.8}}
+function updateEnemies(dt,time){for(const t of targets){if(!t.alive)continue;const dx=camera.position.x-t.g.position.x,dz=camera.position.z-t.g.position.z,dist=Math.hypot(dx,dz);t.phase+=dt*5;let mode=dist<13?"retreat":dist>34?"advance":(Math.sin(time*.55+t.phase)>.45?"strafe":"advance");let vx=0,vz=0,speed=mode==="retreat"?3.8:1.15;if(mode==="advance"){vx=dx/(dist||1);vz=dz/(dist||1)}else if(mode==="retreat"){vx=-dx/(dist||1);vz=-dz/(dist||1)}else{vx=Math.cos(time*1.7+t.phase);vz=Math.sin(time*1.7+t.phase)*.35}t.g.position.x=THREE.MathUtils.clamp(t.g.position.x+vx*speed*dt,-28,28);t.g.position.z=THREE.MathUtils.clamp(t.g.position.z+vz*speed*dt,-105,-17);t.g.rotation.y=Math.atan2(dx,dz);const moving=Math.abs(vx)+Math.abs(vz)>.15;if(t.legs?.length>=2){t.legs[0].rotation.x=moving?Math.sin(time*9+t.phase)*.65:0;t.legs[1].rotation.x=moving?-Math.sin(time*9+t.phase)*.65:0;}t.fire-=dt;if(t.fire<=0&&dist<62){enemyFire(t);t.fire=1.5+Math.random()*1.8}}
 for(let i=enemyShots.length-1;i>=0;i--){const b=enemyShots[i];b.mesh.position.addScaledVector(b.vel,dt);b.life-=dt;if(b.mesh.position.distanceTo(camera.position)<.8){playerHealth=Math.max(0,playerHealth-9);el("health").textContent=playerHealth+"%";say(playerHealth<=0?"YARALANDIN · GÖREV BAŞARISIZ":"ATEŞ ALTINDASIN!");scene.remove(b.mesh);enemyShots.splice(i,1);if(playerHealth<=0){active=false;el("modal").style.display="grid";el("play").textContent="YENİDEN BAŞLA"}continue}if(b.life<=0){scene.remove(b.mesh);enemyShots.splice(i,1)}}}
 loop();hud();
